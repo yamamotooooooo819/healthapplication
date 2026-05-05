@@ -55,6 +55,7 @@ export function useDailyMeals(loggedDate: string) {
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     (async () => {
       setLoading(true);
@@ -102,10 +103,29 @@ export function useDailyMeals(loggedDate: string) {
 
       setEntries(flattened);
       setLoading(false);
+
+      channel = supabase
+        .channel(`meal_entries:${user.id}:${loggedDate}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'meal_entries',
+            filter: `user_id=eq.${user.id}`,
+          },
+          () => {
+            if (!cancelled) setVersion((v) => v + 1);
+          }
+        )
+        .subscribe();
     })();
 
     return () => {
       cancelled = true;
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
     };
   }, [loggedDate, version]);
 

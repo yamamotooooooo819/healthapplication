@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { FoodSearchBar } from '@/components/foods/food-search-bar';
 import { NutritionBadge } from '@/components/foods/nutrition-badge';
-import { MealTypeSelector } from '@/components/meals/meal-type-selector';
 import { ServingSizeInput } from '@/components/meals/serving-size-input';
 import { useFoodSearch } from '@/hooks/use-food-search';
 import type { MealType } from '@/hooks/use-daily-meals';
@@ -14,12 +13,11 @@ import { calculateNutritionFromFoodItem } from '@/lib/utils/nutrition';
 import type { FoodItem } from '@/types/database';
 
 interface AddMealFormProps {
-  initialMealType?: MealType;
+  mealType: MealType;
 }
 
-export function AddMealForm({ initialMealType = 'breakfast' }: AddMealFormProps) {
+export function AddMealForm({ mealType }: AddMealFormProps) {
   const router = useRouter();
-  const [mealType, setMealType] = useState<MealType>(initialMealType);
   const [selected, setSelected] = useState<FoodItem | null>(null);
   const [quantity, setQuantity] = useState<number>(100);
   const [submitting, setSubmitting] = useState(false);
@@ -83,12 +81,7 @@ export function AddMealForm({ initialMealType = 'breakfast' }: AddMealFormProps)
   return (
     <div className="space-y-5">
       <section>
-        <h2 className="text-sm font-semibold text-gray-700 mb-2">1. 食事タイプ</h2>
-        <MealTypeSelector value={mealType} onChange={setMealType} />
-      </section>
-
-      <section>
-        <h2 className="text-sm font-semibold text-gray-700 mb-2">2. 食品を検索</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">食品を検索</h2>
         <FoodSearchBar
           value={query}
           onChange={(v) => {
@@ -126,7 +119,7 @@ export function AddMealForm({ initialMealType = 'breakfast' }: AddMealFormProps)
 
       {selected && (
         <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">3. 量と栄養</h2>
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">量と栄養</h2>
           <Card className="p-4">
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="min-w-0">

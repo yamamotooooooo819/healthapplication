@@ -8,11 +8,11 @@
 - ✅ **Phase 2: 認証システム** - 完了
 - ✅ **Phase 3: API エンドポイント** - 完了
 - ✅ **Phase 4: ページ構造（プレースホルダ）** - 完了
-- ✅ **Supabase デプロイ** - 完了（プロジェクト `health-app`、東京リージョン、マイグレーション 4 本適用済み）
+- ✅ **Supabase デプロイ** - 完了（プロジェクト `health-app`、東京リージョン、マイグレーション 5 本適用済み。`food_items` 件数 2,555: 既存シード 77 + MEXT 2020 八訂 2,478）
 - 🚧 **Phase 5: 食品データベース UI** - 主要 UI 実装完了、動作確認済み（既知課題は本ドキュメント末尾）
-- ⏳ **Phase 6: 食事記録 UI** - 未着手
-- ⏳ **Phase 7: AI 画像分析 UI** - 未着手
-- ⏳ **Phase 8: ダッシュボード（グラフ）** - 未着手
+- ✅ **Phase 6: 食事記録 UI** - 完了（コンポーネント・ページ・API・Realtime 購読）
+- ⏸ **Phase 7: AI 画像分析 UI** - UI/API 実装完了だが**保留**。ユーザー方針で AI モデルを自作する予定のため Claude API 経路は採用見送り
+- ✅ **Phase 8: ダッシュボード（グラフ）** - 完了（recharts donut + SVG ring + マクロ進捗）
 - ⏳ **Phase 9: 履歴・プロフィール** - 未着手
 - ⏳ **Phase 10: ナビゲーション・仕上げ** - 未着手
 
@@ -131,56 +131,67 @@
 
 ---
 
-## Phase 6: 食事記録 UI ⏳
+## Phase 6: 食事記録 UI ✅
 
-### TODO
+### 完了した作業
 
-- [ ] `<MealEntryCard>` - 個別食事カード
-- [ ] `<MealList>` - 食事リスト表示
-- [ ] `<MealTypeSelector>` - 朝食/昼食/夕食/間食タブ
-- [ ] `<AddMealForm>` - 食事追加フォーム
-- [ ] `<ServingSizeInput>` - 量入力（単位変換あり）
-- [ ] `/meals` ページの完全実装
-- [ ] `/meals/add` ページの完全実装
-- [ ] `useDailyMeals` フック（リアルタイム購読）
-
----
-
-## Phase 7: AI 画像分析 UI ⏳
-
-### TODO
-
-- [ ] `<ImageUploadZone>` コンポーネント
-  - モバイルカメラ起動（capture="environment"）
-  - デスクトップでドラッグ&ドロップ
-  - 画像プレビュー
-- [ ] `<AnalysisLoading>` - ローディングスケルトン
-- [ ] `<AnalysisResult>` - 結果表示
-- [ ] `<ConfirmAnalysis>` - 量調整・確定UI
-  - 信頼度に応じた色分け
-  - スライダーで量調整
-  - リアルタイム栄養素再計算
-- [ ] `useAIAnalysis` フック（状態マシン）
-- [ ] エラー時のリトライUI
+- [x] `<MealEntryCard>` - 個別食事カード（`src/components/meals/meal-entry-card.tsx`）
+- [x] `<MealList>` - 食事リスト表示（`src/components/meals/meal-list.tsx`）
+- [x] `<MealTypeSelector>` - 朝食/昼食/夕食/間食タブ（`src/components/meals/meal-type-selector.tsx`）
+- [x] `<AddMealForm>` - 食事追加フォーム（`src/components/meals/add-meal-form.tsx`）
+- [x] `<ServingSizeInput>` - 量入力（単位変換あり）（`src/components/meals/serving-size-input.tsx`）
+- [x] `/meals` ページの完全実装（`src/app/(app)/meals/page.tsx`）
+- [x] `/meals/add` ページの完全実装（`src/app/(app)/meals/add/page.tsx`、Next.js 16 の async `searchParams`）
+- [x] `useDailyMeals` フック（`src/hooks/use-daily-meals.ts`）— Supabase Realtime で `meal_entries` の postgres_changes を購読し自動 refetch
+- [x] `/api/meals` POST と `/api/meals/[id]` DELETE（`meal_logs` 上書き、`food_items` ベースで栄養を再計算）
 
 ---
 
-## Phase 8: ダッシュボード（グラフ） ⏳
+## Phase 7: AI 画像分析 UI ⏸（保留）
 
-### TODO
+> **状態:** UI/API 実装は完了しているが、**ユーザー方針で AI モデルを自作する予定**のため Claude API 経路は採用見送り。実装ファイルは残置。自作モデルの仕様が固まり次第、`/api/ai/analyze-food` の実装を差し替えるだけで UI は流用可能。
 
-- [ ] `<DailySummaryCard>` - カロリーリング
-  - SVG circular progress
-- [ ] `<PFCChart>` - PFC ドーナツチャート
-  - recharts PieChart
-  - 中央に総カロリー表示
-- [ ] `<MacroProgress>` - PFC 進捗バー
-  - 各マクロごとの目標達成率
-- [ ] `<RecentMeals>` - 最近の食事ウィジェット
-- [ ] `<GoalComparison>` - 目標 vs 実績比較
-- [ ] `useNutritionTotals` フック
-- [ ] `useUserGoals` フック
-- [ ] Server Component でのデータフェッチ最適化
+
+
+### 完了した作業
+
+- [x] `<ImageUploadZone>` コンポーネント（`src/components/ai/image-upload-zone.tsx`）
+  - 通常 file input ＋ `capture="environment"` のカメラボタン
+  - DnD・プレビュー（`URL.createObjectURL` を `useEffect` で revoke）
+  - サイズ/種別チェック（`MAX_IMAGE_SIZE` / `ALLOWED_IMAGE_TYPES`）
+- [x] `<AnalysisLoading>`（`src/components/ai/analysis-loading.tsx`）— スケルトン + spinner
+- [x] `<AnalysisResult>`（`src/components/ai/analysis-result.tsx`）— 信頼度バッジ色分け、合計と各 detected_foods
+- [x] `<ConfirmAnalysis>`（`src/components/ai/confirm-analysis.tsx`）
+  - 行ごとに enable トグル + `ServingSizeInput`
+  - `quantity / estimated_quantity_g` 比で栄養再計算
+  - 合計をリアルタイム表示
+- [x] `useAIAnalysis` フック（`src/hooks/use-ai-analysis.ts`）— `idle/preparing/analyzing/success/error` 状態マシン、`AbortController`、`retry`/`reset`
+- [x] エラー時のリトライ UI（`AIAnalyzeFlow` 内、`retry()` と `reset()`）
+- [x] `/api/meals/from-ai` POST（`src/app/api/meals/from-ai/route.ts`）— `meal_logs` upsert + `meal_entries` bulk insert（`ai_analyzed=true`、最大 20 件、栄養 finite/非負バリデーション）
+- [x] `/meals/add` をタブ式に統合（`src/components/meals/add-meal-tabs.tsx`、`AddMealForm` を controlled 化、`?mode=ai` / `?meal_type=...` 対応）
+
+### 残課題
+
+- [ ] **本物の AI 動作確認** — `ANTHROPIC_API_KEY` がプレースホルダのまま。差し替えるまで `/api/ai/analyze-food` は 500 を返す（UI のエラー表示パスは確認可能）。
+- [ ] 画像の Supabase Storage 保存（`ai_image_url` を埋めるなら別マイグレーション + storage バケット要）— 仕様詰め直し
+
+---
+
+## Phase 8: ダッシュボード（グラフ） ✅
+
+### 完了した作業
+
+- [x] `<DailySummaryCard>` - カロリーリング SVG（`src/components/dashboard/daily-summary-card.tsx`）
+  - `strokeDasharray` でリング描画、達成率に応じて色を切り替え（70/95/110% で段階的）
+- [x] `<PFCChart>` - recharts donut PieChart（`src/components/dashboard/pfc-chart.tsx`）
+  - 中央に総カロリー、Tooltip で g + %、空状態は灰色フル円
+- [x] `<MacroProgress>` - PFC 進捗バー（`src/components/dashboard/macro-progress.tsx`）
+  - `aria-valuenow` 付きの 3 行プログレス、100% 超で赤
+- [x] `<RecentMeals>` - 最近の記録 5 件（`src/components/dashboard/recent-meals.tsx`）
+- [x] `<GoalComparison>` - 目標 vs 実績テーブル（`src/components/dashboard/goal-comparison.tsx`）
+- [x] `useNutritionTotals` フック（`src/hooks/use-nutrition-totals.ts`）— useDailyMeals をラップして達成率/残り/最近 5 件を計算
+- [x] `useUserGoals` フック（`src/hooks/use-user-goals.ts`）— profiles からゴール取得、SSR で取得した初期値を受けてフォールバック
+- [x] Server Component でのデータフェッチ最適化（`src/app/(app)/dashboard/page.tsx` で profile を SSR 取得して initialGoals を client へ）
 
 ---
 

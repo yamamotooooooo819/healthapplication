@@ -25,6 +25,8 @@ export const TRAINING_GOALS = [
   { value: 'recomposition', label: 'リコンポジション' },
 ] as const;
 
+// MEXT 2020 (八訂) の食品群を吸収できるよう拡張済み。
+// scripts/generate-mext-seed.js の GROUP_TO_CATEGORY マップと一致させること。
 export const FOOD_CATEGORIES = [
   '肉類',
   '魚介類',
@@ -33,8 +35,14 @@ export const FOOD_CATEGORIES = [
   '炭水化物',
   '野菜',
   '果物',
+  'きのこ',
+  '海藻',
   'ナッツ・種子',
   '油・脂肪',
+  '調味料',
+  '菓子',
+  '飲料',
+  '調理済み',
   'サプリメント',
 ] as const;
 

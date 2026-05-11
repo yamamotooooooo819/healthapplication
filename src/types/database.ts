@@ -106,3 +106,38 @@ export interface DailySummary {
   fat_g: number;
   carbs_g: number;
 }
+
+export interface IngredientDetectionJob {
+  id: string;
+  user_id: string;
+  meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack' | null;
+  source: string;
+  detector_name: string;
+  detector_version: string | null;
+  image_storage_path: string | null;
+  image_mime_type: string | null;
+  image_byte_size: number | null;
+  image_sha256: string | null;
+  image_width: number;
+  image_height: number;
+  raw_result: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IngredientDetection {
+  id: string;
+  job_id: string;
+  user_id: string;
+  label: string;
+  corrected_label: string | null;
+  confidence: number;
+  review_status: 'auto' | 'confirmed' | 'rejected';
+  bbox_x: number;
+  bbox_y: number;
+  bbox_width: number;
+  bbox_height: number;
+  mask_polygon: Array<{ x: number; y: number }> | null;
+  created_at: string;
+  updated_at: string;
+}

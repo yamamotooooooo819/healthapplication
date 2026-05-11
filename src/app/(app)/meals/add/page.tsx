@@ -3,7 +3,7 @@ import { AddMealTabs } from '@/components/meals/add-meal-tabs';
 import type { MealType } from '@/hooks/use-daily-meals';
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
-const MODES = ['search', 'ai'] as const;
+const MODES = ['search', 'ai', 'dataset'] as const;
 type Mode = (typeof MODES)[number];
 
 export default async function AddMealPage({
@@ -21,18 +21,15 @@ export default async function AddMealPage({
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        <Link
-          href="/meals"
-          className="text-blue-600 hover:underline text-sm mb-4 inline-block"
-        >
+      <div className="mx-auto max-w-2xl">
+        <Link href="/meals" className="mb-4 inline-block text-sm text-blue-600 hover:underline">
           ← 食事記録に戻る
         </Link>
 
         <header className="mb-6">
           <h1 className="text-3xl font-bold">食事を追加</h1>
-          <p className="text-gray-600 text-sm mt-1">
-            検索 または AI 画像分析で本日の記録に追加します
+          <p className="mt-1 text-sm text-gray-600">
+            食品検索、AI栄養推定、GroundingDINO+SAM の食材検出から選べます。
           </p>
         </header>
 

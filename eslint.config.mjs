@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "scripts/vision_service/.venv/**",
+    "scripts/vision_service/models/**",
   ]),
 ]);
 

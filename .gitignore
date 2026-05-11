@@ -29,6 +29,15 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+.codex-*.log
+
+# local Python envs
+scripts/vision_service/.venv/
+scripts/vision_service/models/
+
+# generated datasets
+/yolo-export.json
+/datasets/
 
 # env files (can opt-in for committing if needed)
 .env*

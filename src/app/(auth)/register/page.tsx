@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -17,8 +17,8 @@ export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRegister = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     setError(null);
 
@@ -29,7 +29,7 @@ export default function RegisterPage() {
     }
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -37,9 +37,8 @@ export default function RegisterPage() {
         },
       });
 
-      if (error) throw error;
+      if (signUpError) throw signUpError;
 
-      // Automatically sign in after signup
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -47,10 +46,10 @@ export default function RegisterPage() {
 
       if (signInError) throw signInError;
 
+      router.refresh();
       router.push('/dashboard');
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : '会員登録に失敗しました';
-      setError(errorMessage);
+      setError(err instanceof Error ? err.message : '会員登録に失敗しました');
     } finally {
       setLoading(false);
     }
@@ -58,56 +57,62 @@ export default function RegisterPage() {
 
   return (
     <div className="space-y-4">
-      <Card className="p-6 bg-white shadow-lg">
-        <h1 className="text-2xl font-bold mb-2">筋トレ向け食事管理</h1>
-        <p className="text-gray-600 mb-6">会員登録</p>
+      <Card className="bg-white p-6 shadow-lg">
+        <h1 className="mb-2 text-2xl font-bold">筋トレ向け食事管理</h1>
+        <p className="mb-6 text-gray-600">会員登録</p>
 
         <form onSubmit={handleRegister} className="space-y-4">
           {error && (
-            <div className="p-3 bg-red-100 border border-red-400 rounded text-red-700 text-sm">
+            <div className="rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
+            <label htmlFor="email" className="mb-2 block text-sm font-medium">
               メールアドレス
             </label>
             <Input
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="example@email.com"
+              autoComplete="email"
               disabled={loading}
+              required
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
+            <label htmlFor="password" className="mb-2 block text-sm font-medium">
               パスワード
             </label>
             <Input
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="8文字以上"
+              autoComplete="new-password"
               disabled={loading}
+              required
             />
           </div>
 
           <div>
-            <label htmlFor="passwordConfirm" className="block text-sm font-medium mb-2">
-              パスワード（確認）
+            <label htmlFor="passwordConfirm" className="mb-2 block text-sm font-medium">
+              パスワード確認
             </label>
             <Input
               id="passwordConfirm"
               type="password"
               value={passwordConfirm}
-              onChange={(e) => setPasswordConfirm(e.target.value)}
-              placeholder="••••••••"
+              onChange={(event) => setPasswordConfirm(event.target.value)}
+              placeholder="もう一度入力"
+              autoComplete="new-password"
               disabled={loading}
+              required
             />
           </div>
 
@@ -120,9 +125,9 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-6">
+        <p className="mt-6 text-center text-sm text-gray-600">
           すでにアカウントをお持ちの方は{' '}
-          <Link href="/login" className="text-blue-600 hover:underline font-semibold">
+          <Link href="/login" className="font-semibold text-blue-600 hover:underline">
             ログイン
           </Link>
         </p>
